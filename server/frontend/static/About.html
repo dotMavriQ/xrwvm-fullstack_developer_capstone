@@ -1,9 +1,17 @@
-<html>
+<!doctype html>
+<html lang="en">
 <head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About Us | Best Cars</title>
   <link rel="stylesheet" href="/static/style.css">
   <link rel="stylesheet" href="/static/bootstrap.min.css">
+  <style>
+    .team { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.5rem; }
+    .team .card { margin: 0; overflow-wrap: anywhere; }
+    .team .title { margin: 0 0 1rem; }
+  </style>
 </head>
-<div>
+<body>
   <nav class="navbar navbar-expand-lg navbar-light" style="background-color:darkturquoise; height: 1in;">
     <div class="container-fluid">
       <h2 style="padding-right: 5%;">Dealerships</h2>
@@ -13,10 +21,10 @@
       <div class="collapse navbar-collapse" id="navbarText">
         <ul class="navbar-nav me-auto mb-2 mb-lg-0">
           <li class="nav-item">
-            <a class="nav-link" style="font-size: larger;" aria-current="page" href="/">Home</a>
+            <a class="nav-link" style="font-size: larger;" href="/">Home</a>
           </li>
           <li class="nav-item">
-            <a class="nav-link active" style="font-size: larger;" href="/about">About Us</a>
+            <a class="nav-link active" style="font-size: larger;" aria-current="page" href="/about">About Us</a>
           </li>
           <li class="nav-item">
             <a class="nav-link" style="font-size: larger;" href="/contact">Contact Us</a>
@@ -26,14 +34,14 @@
     </div>
   </nav>
   
-    <div class="card" style="width: 80%;margin: auto; margin-top:5%;">
-      <div class="banner" name="about-header">
+    <div class="container py-4">
+      <div class="banner text-center mb-4" name="about-header">
       <h1>About Us</h1>
       Welcome to Best Cars dealership, home to the best cars in North America. We deal in sale of domestic and imported cars at reasonable prices.
       </div>
-      <div style="display: flex;flex-direction: row; margin:auto">
-      <div class="card" style="width: 30%;">
-        <img class="card-img-top" src="/static/person.png" alt="Card image">
+      <div class="team">
+      <div class="card">
+        <img class="card-img-top" src="/static/marta-oliveira.jpg" alt="Marta Oliveira">
         <div class="card-body">
           <p class="title">Marta Oliveira</p>
           <p>General Manager</p>
@@ -42,8 +50,8 @@
         </div>
       </div>
 
-      <div class="card" style="width: 30%;">
-        <img class="card-img-top" src="/static/person.png" alt="Card image">
+      <div class="card">
+        <img class="card-img-top" src="/static/daniel-berg.jpg" alt="Daniel Berg">
         <div class="card-body">
           <p class="title">Daniel Berg</p>
           <p>Head of Sales</p>
@@ -52,8 +60,8 @@
         </div>
       </div>
 
-      <div class="card" style="width: 30%;">
-        <img class="card-img-top" src="/static/person.png" alt="Card image">
+      <div class="card">
+        <img class="card-img-top" src="/static/priya-nair.jpg" alt="Priya Nair">
         <div class="card-body">
           <p class="title">Priya Nair</p>
           <p>Service Lead</p>
@@ -63,8 +71,5 @@
       </div>
     </div>
     </div>
-    </div>
-    
-</div>
-
+</body>
 </html>
