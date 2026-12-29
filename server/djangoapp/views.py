@@ -11,13 +11,18 @@ from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.models import User
 import logging
 import json
+import requests
 from django.views.decorators.csrf import csrf_exempt
 from .models import CarMake, CarModel
 from .populate import initiate
+from .restapis import (
+    analyze_review_sentiments, get_request, post_review)
 
 
 # Get an instance of a logger
 logger = logging.getLogger(__name__)
+
+BACKEND_ERROR = {"status": 502, "message": "Dealership service unavailable"}
 
 
 # Create your views here.
@@ -79,19 +84,47 @@ def get_cars(request):
     return JsonResponse({"CarModels": cars})
 
 
-# # Update the `get_dealerships` view to render the index page with
-# a list of dealerships
-# def get_dealerships(request):
-# ...
+# Return all dealerships, or only those in the given state
+def get_dealerships(request, state="All"):
+    endpoint = "/fetchDealers"
+    if state != "All":
+        endpoint += "/" + state
+    dealerships = get_request(endpoint)
+    if dealerships is None:
+        return JsonResponse(BACKEND_ERROR)
+    return JsonResponse({"status": 200, "dealers": dealerships})
 
-# Create a `get_dealer_reviews` view to render the reviews of a dealer
-# def get_dealer_reviews(request,dealer_id):
-# ...
 
-# Create a `get_dealer_details` view to render the dealer details
-# def get_dealer_details(request, dealer_id):
-# ...
+# Return the details of one dealer
+def get_dealer_details(request, dealer_id):
+    dealership = get_request(f"/fetchDealer/{dealer_id}")
+    if dealership is None:
+        return JsonResponse(BACKEND_ERROR)
+    return JsonResponse({"status": 200, "dealer": dealership})
 
-# Create a `add_review` view to submit a review
-# def add_review(request):
-# ...
+
+# Return the reviews of one dealer, each with its sentiment
+def get_dealer_reviews(request, dealer_id):
+    reviews = get_request(f"/fetchReviews/dealer/{dealer_id}")
+    if reviews is None:
+        return JsonResponse(BACKEND_ERROR)
+    for review_detail in reviews:
+        result = analyze_review_sentiments(review_detail['review'])
+        # Fall back to neutral if the analyzer cannot be reached
+        review_detail['sentiment'] = (
+            result['sentiment'] if result else "neutral")
+    return JsonResponse({"status": 200, "reviews": reviews})
+
+
+# Save a review. Only logged in users can post one
+@csrf_exempt
+def add_review(request):
+    if request.user.is_anonymous:
+        return JsonResponse({"status": 403, "message": "Unauthorized"})
+    try:
+        post_review(json.loads(request.body))
+    except (ValueError, requests.RequestException) as err:
+        logger.error("Posting the review failed: %s", err)
+        return JsonResponse(
+            {"status": 401, "message": "Error in posting review"})
+    return JsonResponse({"status": 200})
