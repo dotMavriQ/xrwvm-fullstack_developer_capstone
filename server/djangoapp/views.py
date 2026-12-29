@@ -12,7 +12,8 @@ from django.contrib.auth.models import User
 import logging
 import json
 from django.views.decorators.csrf import csrf_exempt
-# from .populate import initiate
+from .models import CarMake, CarModel
+from .populate import initiate
 
 
 # Get an instance of a logger
@@ -66,6 +67,16 @@ def registration(request):
     )
     login(request, user)
     return JsonResponse({"userName": username, "status": "Authenticated"})
+
+
+# Return the list of cars, adding the starter data on the first call
+def get_cars(request):
+    if not CarMake.objects.exists():
+        initiate()
+    car_models = CarModel.objects.select_related('car_make')
+    cars = [{"CarModel": car_model.name, "CarMake": car_model.car_make.name}
+            for car_model in car_models]
+    return JsonResponse({"CarModels": cars})
 
 
 # # Update the `get_dealerships` view to render the index page with
